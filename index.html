@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stick Burglar Stop Motion</title>
+<style>
+  body {
+    background: #111;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+  }
+  canvas {
+    background: #222;
+    margin-top: 20px;
+    border: 3px solid white;
+    border-radius: 10px;
+  }
+  button {
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎬 Funny Burglar Stop Motion</h1>
+<canvas id="canvas" width="600" height="400"></canvas><br>
+
+<button onclick="start()">▶ Play</button>
+<button onclick="stop()">⏸ Pause</button>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let frame = 0;
+let interval;
+
+// Draw stick man
+function drawStick(x, y, funny=false) {
+  ctx.beginPath();
+  ctx.arc(x, y - 20, 10, 0, Math.PI * 2); // head
+  ctx.moveTo(x, y - 10);
+  ctx.lineTo(x, y + 20); // body
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - 15, y + 10);
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + 15, y + 10);
+
+  if (funny) {
+    ctx.moveTo(x, y + 20);
+    ctx.lineTo(x - 10, y + 40);
+    ctx.moveTo(x, y + 20);
+    ctx.lineTo(x + 20, y + 35); // goofy leg
+  } else {
+    ctx.moveTo(x, y + 20);
+    ctx.lineTo(x - 10, y + 40);
+    ctx.moveTo(x, y + 20);
+    ctx.lineTo(x + 10, y + 40);
+  }
+
+  ctx.strokeStyle = "white";
+  ctx.stroke();
+}
+
+// Draw house
+function drawHouse() {
+  ctx.strokeStyle = "white";
+  ctx.strokeRect(200, 150, 200, 150);
+  ctx.strokeRect(270, 220, 60, 80); // door
+  ctx.fillText("Live Laugh Love", 220, 170);
+}
+
+// Scene logic
+function drawScene(frame) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Scene 1: burglars outside
+  if (frame < 20) {
+    drawHouse();
+    drawStick(100 + frame*5, 250, true);
+    drawStick(50 + frame*5, 260);
+    drawStick(150 + frame*5, 260);
+  }
+
+  // Scene 2: inside judging
+  else if (frame < 40) {
+    drawHouse();
+    drawStick(300, 250);
+    drawStick(260, 260);
+    drawStick(340, 260);
+    ctx.fillText("😐", 290, 200);
+  }
+
+  // Scene 3: decorating chaos
+  else if (frame < 70) {
+    drawHouse();
+    drawStick(280, 250, true);
+    drawStick(320, 250);
+    drawStick(300, 220);
+
+    // random decor appearing
+    if (frame > 45) ctx.fillRect(230, 260, 30, 20); // sofa
+    if (frame > 55) ctx.fillRect(350, 260, 20, 40); // plant
+    if (frame > 65) ctx.fillText("✨", 290, 180);
+  }
+
+  // Scene 4: throw sign
+  else if (frame < 90) {
+    drawHouse();
+    drawStick(300, 250);
+    ctx.fillText("SIGN ➡", 250 + (frame-70)*5, 200);
+  }
+
+  // Scene 5: fairy
+  else if (frame < 110) {
+    drawHouse();
+    ctx.fillText("🧍", 280, 260); // homeowner
+    ctx.fillText("🧚", 320, 200); // fairy
+  }
+
+  // Scene 6: running away
+  else {
+    drawHouse();
+    drawStick(300 + (frame-110)*5, 260, true);
+    drawStick(260 + (frame-110)*5, 260);
+    drawStick(220 + (frame-110)*5, 260);
+  }
+}
+
+function animate() {
+  drawScene(frame);
+  frame++;
+  if (frame > 150) frame = 0;
+}
+
+function start() {
+  if (!interval) {
+    interval = setInterval(animate, 100);
+  }
+}
+
+function stop() {
+  clearInterval(interval);
+  interval = null;
+}
+</script>
+
+</body>
+</html>
